@@ -1,0 +1,266 @@
+{
+  "info": {
+    "name": "PrintHub Microservices API",
+    "_postman_id": "printhub-microservices-collection",
+    "description": "Koleksi Postman untuk 6 microservices PrintHub (auth, catalog, order, file, payment, stock).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "auth_url", "value": "http://127.0.0.1:8001" },
+    { "key": "catalog_url", "value": "http://127.0.0.1:8002" },
+    { "key": "order_url", "value": "http://127.0.0.1:8003" },
+    { "key": "file_url", "value": "http://127.0.0.1:8004" },
+    { "key": "payment_url", "value": "http://127.0.0.1:8005" },
+    { "key": "stock_url", "value": "http://127.0.0.1:8006" },
+    { "key": "token", "value": "" },
+    { "key": "internal_key", "value": "printhub-internal-key-2024-microservice-internal" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth Service (8001)",
+      "item": [
+        {
+          "name": "Register Pelanggan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{auth_url}}/api/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.test\",\n  \"no_hp\": \"08123456789\",\n  \"password\": \"password\",\n  \"password_confirmation\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{auth_url}}/api/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@printhub.test\",\n  \"password\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Profil Saya (/api/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{auth_url}}/api/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Catalog Service (8002)",
+      "item": [
+        {
+          "name": "Daftar Produk",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{catalog_url}}/api/products"
+          }
+        },
+        {
+          "name": "Hitung Harga",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{catalog_url}}/api/price/calculate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 1,\n  \"ukuran\": \"A4\",\n  \"warna\": \"bw\",\n  \"bolak_balik\": true,\n  \"jumlah\": 5,\n  \"salinan\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Order Service (8003)",
+      "item": [
+        {
+          "name": "Buat Pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{order_url}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"ukuran\": \"A4\",\n      \"warna\": \"bw\",\n      \"bolak_balik\": true,\n      \"jumlah\": 5,\n      \"salinan\": 2\n    }\n  ],\n  \"catatan\": \"Jilid spiral\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Daftar Pesanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{order_url}}/api/orders"
+          }
+        },
+        {
+          "name": "Ubah Status Pesanan (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{order_url}}/api/orders/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"dicetak\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. File Service (8004)",
+      "item": [
+        {
+          "name": "Unggah File Pesanan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{file_url}}/api/orders/1/files",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            }
+          }
+        },
+        {
+          "name": "Daftar File Pesanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{file_url}}/api/orders/1/files"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Payment Service (8005)",
+      "item": [
+        {
+          "name": "Unggah Bukti Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{payment_url}}/api/orders/1/payments",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "jumlah", "value": "3000", "type": "text" },
+                { "key": "bukti", "type": "file", "src": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verifikasi Pembayaran (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{payment_url}}/api/payments/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"diterima\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Laporan Pendapatan (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{payment_url}}/api/reports/income?from=2026-01-01&to=2026-12-31"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Stock Service (8006)",
+      "item": [
+        {
+          "name": "Daftar Stok (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{stock_url}}/api/stocks"
+          }
+        },
+        {
+          "name": "Restock Bahan (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{stock_url}}/api/stocks/1/masuk",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah\": 500,\n  \"keterangan\": \"Restock bulanan\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Stok Menipis (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{stock_url}}/api/stocks/menipis"
+          }
+        }
+      ]
+    }
+  ]
+}
